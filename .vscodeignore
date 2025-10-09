@@ -1,0 +1,44 @@
+# Source files
+src/**
+tsconfig.json
+.eslintrc.json
+
+# Build files
+**/*.ts
+**/*.map
+.gitignore
+
+# Development files
+.vscode/**
+.vscode-test/**
+node_modules/**
+
+# Documentation (optional - comment out if you want to include in package)
+# README.md
+# CHANGELOG.md
+
+# Test files
+test/**
+.vscode-test/**
+
+# CI/CD
+.github/**
+.travis.yml
+.gitlab-ci.yml
+
+# Git
+.git/**
+.gitattributes
+.gitignore
+
+# NPM
+.npmignore
+package-lock.json
+yarn.lock
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Other
+*.vsix
