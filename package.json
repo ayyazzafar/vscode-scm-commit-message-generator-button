@@ -4,7 +4,6 @@
   "description": "Add a custom button to the Source Control view to run commands and insert output into commit message",
   "version": "1.0.0",
   "publisher": "ayyazzafar",
-  "icon": "icon.png",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -76,10 +75,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/ayyazzafar/scm-custom-button.git"
+    "url": "https://github.com/ayyazzafar/vscode-scm-commit-message-generator-button.git"
   },
   "bugs": {
-    "url": "https://github.com/ayyazzafar/scm-custom-button/issues"
+    "url": "https://github.com/ayyazzafar/vscode-scm-commit-message-generator-button/issues"
   },
   "license": "MIT"
 }
