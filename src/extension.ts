@@ -43,28 +43,28 @@ export function activate(context: vscode.ExtensionContext) {
                 cancellable: false
             }, async () => {
                 try {
-                    // Execute the command in the workspace folder
-                    const { stdout, stderr } = await execAsync(command, {
+                    // Execute the command in the workspace folder (it will copy to clipboard)
+                    await execAsync(command, {
                         cwd: workspaceFolder,
                         maxBuffer: 1024 * 1024 // 1MB buffer
                     });
 
-                    // Get the output (prefer stdout, fallback to stderr if stdout is empty)
-                    const output = stdout.trim() || stderr.trim();
+                    // Wait a brief moment for the command to finish copying to clipboard
+                    await new Promise(resolve => setTimeout(resolve, 100));
 
-                    if (!output) {
-                        vscode.window.showWarningMessage('Command executed but returned no output');
+                    // Read the commit message from clipboard (where gitm puts it)
+                    const clipboardContent = await vscode.env.clipboard.readText();
+
+                    if (!clipboardContent || clipboardContent.trim() === '') {
+                        vscode.window.showWarningMessage('Command executed but clipboard is empty');
                         return;
                     }
 
-                    // Set the output to the SCM input box
-                    repository.inputBox.value = output;
-
-                    // Copy to clipboard as well
-                    await vscode.env.clipboard.writeText(output);
+                    // Set the clipboard content to the SCM input box
+                    repository.inputBox.value = clipboardContent.trim();
 
                     // Show success message
-                    vscode.window.showInformationMessage(`✓ Commit message generated and inserted`);
+                    vscode.window.showInformationMessage(`✓ Commit message inserted from clipboard`);
 
                     // Optionally show terminal with the command if configured
                     if (showTerminal) {
@@ -73,8 +73,7 @@ export function activate(context: vscode.ExtensionContext) {
                             cwd: workspaceFolder
                         });
                         terminal.show();
-                        terminal.sendText(`echo "Command: ${command}"`);
-                        terminal.sendText(`echo "Output: ${output}"`);
+                        terminal.sendText(command);
                     }
 
                 } catch (execError: any) {
