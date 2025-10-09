@@ -1,13 +1,15 @@
 # SCM Custom Button
 
-A Visual Studio Code extension that adds a custom button to the Source Control Management (SCM) view, allowing you to run terminal commands with a single click.
+A Visual Studio Code extension that adds a custom button to the Source Control Management (SCM) view to run commands and automatically insert their output into the commit message input box.
 
 ## Features
 
 - 🎯 **Quick Access**: Adds a button directly to the SCM title bar
-- ⚙️ **Configurable**: Customize the command and terminal behavior
-- 🔄 **Git Integration**: Automatically detects git repositories
-- 📺 **Terminal Control**: Choose whether to show the terminal when running commands
+- ✨ **Auto-Insert**: Automatically inserts command output into commit message box
+- 📋 **Clipboard Integration**: Copies output to clipboard for easy access
+- ⚙️ **Configurable**: Customize the command to run
+- 🔄 **Git Integration**: Automatically detects git repositories and runs in workspace root
+- 📊 **Progress Indicator**: Shows progress notification while command executes
 
 ## Installation
 
@@ -35,7 +37,10 @@ Then press `F5` in VS Code to launch the Extension Development Host.
 1. Open a project with a git repository
 2. Open the Source Control view (`Ctrl+Shift+G` or `Cmd+Shift+G`)
 3. Look for the terminal icon button in the SCM title bar
-4. Click the button to run your configured command
+4. Click the button to:
+   - Execute your configured command (default: `gitm`) in the workspace root
+   - Automatically insert the output into the commit message input box
+   - Copy the output to your clipboard
 
 ## Configuration
 
@@ -57,56 +62,39 @@ Example:
 ### `scmCustomButton.showTerminal`
 
 - **Type**: `boolean`
-- **Default**: `true`
-- **Description**: Show the terminal when running the command
+- **Default**: `false`
+- **Description**: Show the terminal with command output (for debugging)
 
 Example:
 ```json
 {
-  "scmCustomButton.showTerminal": true
-}
-```
-
-### `scmCustomButton.terminalName`
-
-- **Type**: `string`
-- **Default**: `"SCM Custom Command"`
-- **Description**: Name of the terminal where the command will run
-
-Example:
-```json
-{
-  "scmCustomButton.terminalName": "Git Custom"
+  "scmCustomButton.showTerminal": false
 }
 ```
 
 ## Example Configurations
 
-### Run Git Commit with AI-Generated Message
+### Generate Commit Message with AI (default)
 
 ```json
 {
-  "scmCustomButton.command": "gitm",
-  "scmCustomButton.showTerminal": true,
-  "scmCustomButton.terminalName": "Git Magic"
+  "scmCustomButton.command": "gitm"
 }
 ```
 
-### Run Custom Git Workflow
+### Use a custom script to generate commit message
 
 ```json
 {
-  "scmCustomButton.command": "git add . && git commit -m 'auto' && git push",
-  "scmCustomButton.showTerminal": false
+  "scmCustomButton.command": "node scripts/generate-commit-msg.js"
 }
 ```
 
-### Run NPM Script
+### Use conventional commits helper
 
 ```json
 {
-  "scmCustomButton.command": "npm run commit",
-  "scmCustomButton.terminalName": "NPM Scripts"
+  "scmCustomButton.command": "npx commitizen --help | head -n 5"
 }
 ```
 

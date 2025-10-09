@@ -1,4 +1,8 @@
 import * as vscode from 'vscode';
+import { exec } from 'child_process';
+import { promisify } from 'util';
+
+const execAsync = promisify(exec);
 
 /**
  * This method is called when the extension is activated.
@@ -13,8 +17,7 @@ export function activate(context: vscode.ExtensionContext) {
             // Get configuration settings
             const config = vscode.workspace.getConfiguration('scmCustomButton');
             const command = config.get<string>('command', 'gitm');
-            const showTerminal = config.get<boolean>('showTerminal', true);
-            const terminalName = config.get<string>('terminalName', 'SCM Custom Command');
+            const showTerminal = config.get<boolean>('showTerminal', false);
 
             // Check if we're in a git repository
             const gitExtension = vscode.extensions.getExtension('vscode.git');
@@ -29,30 +32,64 @@ export function activate(context: vscode.ExtensionContext) {
                 return;
             }
 
-            // Get the active repository path
+            // Get the active repository
             const repository = git.repositories[0];
             const workspaceFolder = repository.rootUri.fsPath;
 
-            // Find or create terminal
-            let terminal = vscode.window.terminals.find(t => t.name === terminalName);
+            // Show progress indicator
+            await vscode.window.withProgress({
+                location: vscode.ProgressLocation.Notification,
+                title: `Running ${command}...`,
+                cancellable: false
+            }, async () => {
+                try {
+                    // Execute the command in the workspace folder
+                    const { stdout, stderr } = await execAsync(command, {
+                        cwd: workspaceFolder,
+                        maxBuffer: 1024 * 1024 // 1MB buffer
+                    });
 
-            if (!terminal) {
-                terminal = vscode.window.createTerminal({
-                    name: terminalName,
-                    cwd: workspaceFolder
-                });
-            }
+                    // Get the output (prefer stdout, fallback to stderr if stdout is empty)
+                    const output = stdout.trim() || stderr.trim();
 
-            // Show terminal if configured
-            if (showTerminal) {
-                terminal.show(true); // true = preserve focus on editor
-            }
+                    if (!output) {
+                        vscode.window.showWarningMessage('Command executed but returned no output');
+                        return;
+                    }
 
-            // Send command to terminal
-            terminal.sendText(command);
+                    // Set the output to the SCM input box
+                    repository.inputBox.value = output;
 
-            // Show success message
-            vscode.window.setStatusBarMessage(`$(check) Running: ${command}`, 3000);
+                    // Copy to clipboard as well
+                    await vscode.env.clipboard.writeText(output);
+
+                    // Show success message
+                    vscode.window.showInformationMessage(`✓ Commit message generated and inserted`);
+
+                    // Optionally show terminal with the command if configured
+                    if (showTerminal) {
+                        const terminal = vscode.window.createTerminal({
+                            name: 'SCM Command Output',
+                            cwd: workspaceFolder
+                        });
+                        terminal.show();
+                        terminal.sendText(`echo "Command: ${command}"`);
+                        terminal.sendText(`echo "Output: ${output}"`);
+                    }
+
+                } catch (execError: any) {
+                    // Handle command execution errors
+                    const errorMsg = execError.message || 'Unknown error';
+                    vscode.window.showErrorMessage(`Failed to execute ${command}: ${errorMsg}`);
+                    console.error('Command execution error:', execError);
+
+                    // Show the error output if available
+                    if (execError.stderr) {
+                        console.error('stderr:', execError.stderr);
+                    }
+                }
+            });
+
         } catch (error) {
             const errorMessage = error instanceof Error ? error.message : 'Unknown error';
             vscode.window.showErrorMessage(`Failed to run command: ${errorMessage}`);
